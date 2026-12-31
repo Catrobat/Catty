@@ -254,4 +254,51 @@ final class UtilTests: XCTestCase {
 
         XCTAssertEqual(utilSound, sound)
     }
+
+    func testUIUtilMoreContextualAction() {
+        var handlerCalled = false
+        let action = UIUtil.tableViewMoreContextualAction { _, _, completionHandler in
+            handlerCalled = true
+            completionHandler(true)
+        }
+
+        XCTAssertEqual(action.style, .normal)
+        XCTAssertEqual(action.title, kLocalizedMore)
+        XCTAssertEqual(action.backgroundColor, UIColor.globalTint)
+
+        var completionResult = false
+        action.handler(action, UIView()) { performed in
+            completionResult = performed
+        }
+        XCTAssertTrue(handlerCalled)
+        XCTAssertTrue(completionResult)
+    }
+
+    func testUIUtilDeleteContextualAction() {
+        var handlerCalled = false
+        let action = UIUtil.tableViewDeleteContextualAction { _, _, completionHandler in
+            handlerCalled = true
+            completionHandler(false)
+        }
+
+        XCTAssertEqual(action.style, .destructive)
+        XCTAssertEqual(action.title, kLocalizedDelete)
+        XCTAssertEqual(action.backgroundColor, UIColor.destructiveTint)
+
+        var completionResult = true
+        action.handler(action, UIView()) { performed in
+            completionResult = performed
+        }
+        XCTAssertTrue(handlerCalled)
+        XCTAssertFalse(completionResult)
+    }
+
+    func testLoadingViewUsesLargeWhiteActivityIndicator() {
+        let loadingView = LoadingView()
+        let indicator = loadingView.subviews.compactMap { $0 as? UIActivityIndicatorView }.first
+
+        XCTAssertNotNil(indicator)
+        XCTAssertEqual(indicator?.style, .large)
+        XCTAssertEqual(indicator?.color, .white)
+    }
 }

@@ -524,10 +524,10 @@
     [self.scene.project saveToDiskWithNotification:NO];
 }
 
-- (NSArray<UITableViewRowAction*>*)tableView:(UITableView*)tableView
-                editActionsForRowAtIndexPath:(NSIndexPath*)indexPath
+- (UISwipeActionsConfiguration*)tableView:(UITableView*)tableView
+trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath*)indexPath
 {
-    UITableViewRowAction *moreAction = [UIUtil tableViewMoreRowActionWithHandler:^(UITableViewRowAction *action, NSIndexPath *indexPath) {
+    UIContextualAction *moreAction = [UIUtil tableViewMoreContextualActionWithHandler:^(UIContextualAction *action, __kindof UIView *sourceView, void (^completionHandler)(BOOL)) {
         // More button was pressed
         NSInteger spriteObjectIndex = (kBackgroundSectionIndex + indexPath.section + indexPath.row);
         
@@ -558,22 +558,26 @@
             [self.tableView setEditing:false animated:YES];
         }]
          showWithController:self];
+        completionHandler(YES);
     }];
-    moreAction.backgroundColor = UIColor.globalTint;
-    UITableViewRowAction *deleteAction = [UIUtil tableViewDeleteRowActionWithHandler:^(UITableViewRowAction *action, NSIndexPath *indexPath) {
+    UIContextualAction *deleteAction = [UIUtil tableViewDeleteContextualActionWithHandler:^(UIContextualAction *action, __kindof UIView *sourceView, void (^completionHandler)(BOOL)) {
         // Delete button was pressed
         // check just to ensure that background object can never be deleted!!
         if (indexPath.section != kObjectSectionIndex) {
+            completionHandler(NO);
             return;
         }
         [[[[[AlertControllerBuilder alertWithTitle:kLocalizedDeleteThisObject message:kLocalizedThisActionCannotBeUndone]
-            addCancelActionWithTitle:kLocalizedCancel handler:nil]
+            addCancelActionWithTitle:kLocalizedCancel handler:^{
+            completionHandler(NO);
+        }]
            addDefaultActionWithTitle:kLocalizedYes handler:^{
             [self deleteObjectForIndexPath:indexPath];
+            completionHandler(YES);
         }] build]
          showWithController:self];
     }];
-    return @[deleteAction, moreAction];
+    return [UISwipeActionsConfiguration configurationWithActions:@[deleteAction, moreAction]];
 }
 
 #pragma mark - Header View
