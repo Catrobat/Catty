@@ -393,10 +393,10 @@ UITextFieldDelegate>
     [self.object.scene.project saveToDiskWithNotification:NO];
 }
 
-- (NSArray<UITableViewRowAction*>*)tableView:(UITableView*)tableView
-                editActionsForRowAtIndexPath:(NSIndexPath*)indexPath
+- (UISwipeActionsConfiguration*)tableView:(UITableView*)tableView
+trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath*)indexPath
 {
-    UITableViewRowAction *moreAction = [UIUtil tableViewMoreRowActionWithHandler:^(UITableViewRowAction *action, NSIndexPath *indexPath) {
+    UIContextualAction *moreAction = [UIUtil tableViewMoreContextualActionWithHandler:^(UIContextualAction *action, __kindof UIView *sourceView, void (^completionHandler)(BOOL)) {
         // More button was pressed
         NSString *actionSheetTitle = self.object.isBackground ? kLocalizedEditBackground : kLocalizedEditLook;
         
@@ -423,19 +423,22 @@ UITextFieldDelegate>
             [tableView setEditing:false animated:YES];
         }]
          showWithController:self];
+        completionHandler(YES);
     }];
-    moreAction.backgroundColor = UIColor.globalTint;
-    UITableViewRowAction *deleteAction = [UIUtil tableViewDeleteRowActionWithHandler:^(UITableViewRowAction *action, NSIndexPath *indexPath) {
+    UIContextualAction *deleteAction = [UIUtil tableViewDeleteContextualActionWithHandler:^(UIContextualAction *action, __kindof UIView *sourceView, void (^completionHandler)(BOOL)) {
         // Delete button was pressed
         NSString *alertTitle = (self.object.isBackground ? kLocalizedDeleteThisBackground : kLocalizedDeleteThisLook);
         [[[[[AlertControllerBuilder alertWithTitle:alertTitle message:kLocalizedThisActionCannotBeUndone]
-            addCancelActionWithTitle:kLocalizedCancel handler:nil]
+            addCancelActionWithTitle:kLocalizedCancel handler:^{
+            completionHandler(NO);
+        }]
            addDefaultActionWithTitle:kLocalizedYes handler:^{
             [self deleteLookForIndexPath:indexPath];
+            completionHandler(YES);
         }] build]
          showWithController:self];
     }];
-    return @[deleteAction, moreAction];
+    return [UISwipeActionsConfiguration configurationWithActions:@[deleteAction, moreAction]];
 }
 
 - (CGFloat)tableView:(UITableView*)tableView heightForRowAtIndexPath:(NSIndexPath*)indexPath

@@ -294,4 +294,47 @@ final class FormulaEditorDataSectionViewControllerTests: XCTestCase {
                                                             formulaEditorViewController: formulaEditorVC)
         XCTAssertTrue(controller.isListUsed(list))
     }
+
+    func testTrailingSwipeActionDeletesUnusedVariable() throws {
+        let variable = UserVariable(name: "unusedVariable")
+        project.userData.add(variable)
+        controller.viewDidLoad()
+
+        let configuration = controller.tableView(controller.tableView,
+                                                 trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 0))
+
+        XCTAssertEqual(configuration?.actions.count, 1)
+        let deleteAction = try XCTUnwrap(configuration?.actions.first)
+        XCTAssertEqual(deleteAction.style, .destructive)
+        XCTAssertEqual(deleteAction.title, "Delete")
+
+        var performed = false
+        deleteAction.handler(deleteAction, UIView()) { result in
+            performed = result
+        }
+
+        XCTAssertTrue(performed)
+        XCTAssertFalse(project.userData.variables().contains(variable))
+    }
+
+    func testTrailingSwipeActionDoesNotDeleteUsedVariable() throws {
+        let variable = UserVariable(name: "usedVariable")
+        let brick = HideTextBrick()
+        brick.userVariable = variable
+        script.brickList.add(brick)
+        project.userData.add(variable)
+        controller.viewDidLoad()
+
+        let configuration = controller.tableView(controller.tableView,
+                                                 trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 0))
+        let deleteAction = try XCTUnwrap(configuration?.actions.first)
+
+        var performed = true
+        deleteAction.handler(deleteAction, UIView()) { result in
+            performed = result
+        }
+
+        XCTAssertFalse(performed)
+        XCTAssertTrue(project.userData.variables().contains(variable))
+    }
 }
